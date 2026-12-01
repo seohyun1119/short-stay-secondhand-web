@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko" class="lang-ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유학생 중고거래 홈페이지 초안</title>
+<style>
+:root{
+  --brand:#2f6bff; --brand-dark:#1f4fd1; --brand-soft:#eaf0ff;
+  --ink:#1b1f2a; --sub:#5b6270; --line:#e3e6ee; --bg:#fff; --bg-alt:#f6f8fc;
+  --warn:#fff3b0; --warn-line:#e0b800;
+  --radius:16px; --header-h:64px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+a{color:inherit}
+section{scroll-margin-top:var(--header-h)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.sec{padding:88px 0}
+.sec.alt{background:var(--bg-alt)}
+.sec-head{text-align:center;margin-bottom:48px}
+.sec-head h2{font-size:clamp(26px,4vw,36px);margin:0 0 10px;letter-spacing:-.02em}
+.sec-head p{margin:0;color:var(--sub);font-size:17px}
+
+/* 언어 전환 */
+.en{display:none}
+html.lang-en .ko{display:none}
+html.lang-en .en{display:inline}
+html.lang-en div.en,html.lang-en p.en{display:block}
+
+/* 빈칸(null) 표시 */
+.slot.is-null{background:var(--warn);outline:1px dashed var(--warn-line);border-radius:4px;padding:0 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#6b5a00}
+.img-slot{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#eef1f7;border-radius:12px;overflow:hidden}
+.img-slot img{width:100%;height:100%;object-fit:cover}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:none;border-radius:999px;padding:14px 26px;transition:.15s;min-height:48px}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn-ghost:hover{background:var(--brand-soft)}
+.btn-lg{padding:16px 32px;font-size:17px}
+:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+
+/* 헤더 */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);height:var(--header-h)}
+.hbar{height:100%;display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo .img-slot{width:34px;height:34px;aspect-ratio:auto;border-radius:8px}
+nav.gnb{margin-left:auto;display:flex;gap:4px}
+nav.gnb a{text-decoration:none;font-size:15px;font-weight:600;color:var(--sub);padding:8px 12px;border-radius:999px;white-space:nowrap}
+nav.gnb a:hover{background:var(--bg-alt)}
+nav.gnb a.active{color:var(--brand);background:var(--brand-soft)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer;color:var(--sub)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.burger{display:none;border:0;background:none;font-size:26px;cursor:pointer;padding:6px 8px;line-height:1}
+
+/* 홈 */
+#home{background:linear-gradient(180deg,var(--brand-soft),#fff);padding:96px 0 80px;text-align:center}
+#home h1{font-size:clamp(30px,5.4vw,52px);line-height:1.25;letter-spacing:-.03em;margin:0 0 16px}
+#home .lead{font-size:clamp(16px,2vw,19px);color:var(--sub);max-width:640px;margin:0 auto 36px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:720px;margin:0 auto}
+.door{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:28px 20px;text-decoration:none;text-align:center;transition:.15s;cursor:pointer;font:inherit;color:inherit}
+.door:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:0 10px 24px rgba(47,107,255,.12)}
+.door .em{font-size:34px;display:block;margin-bottom:6px}
+.door strong{display:block;font-size:20px}
+.door span.d{display:block;color:var(--sub);font-size:14px;margin-top:4px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+/* 고민 */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:32px 26px}
+.card .ic{width:52px;height:52px;border-radius:14px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:20px}
+.card p{margin:0;color:var(--sub)}
+.center-cta{text-align:center;margin-top:44px}
+.center-cta .quote{font-size:19px;font-weight:700;margin:0 0 18px}
+
+/* 해결 */
+.solve{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.solve .card{text-align:center}
+.solve .card .ic{margin:0 auto 16px;background:var(--brand);color:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;background:var(--bg-alt);color:var(--sub);border-radius:999px;padding:3px 10px;margin-top:14px}
+
+/* 이용 방법 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s;position:relative}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 24px}
+.step .no{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step h3{margin:0 0 8px;font-size:19px}
+.step p{margin:0;color:var(--sub)}
+
+/* 물건 */
+.tabs{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.tab{border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;cursor:pointer;color:var(--sub)}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab-note{text-align:center;color:var(--sub);margin:0 0 32px;min-height:1.6em}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.item .cap{padding:12px 6px 4px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.item .hint{font-size:13px;font-weight:500;color:var(--sub)}
+
+/* FAQ */
+.faq{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;font-weight:700;padding:20px 0;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;color:var(--brand);line-height:1;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq .ans{padding:0 0 20px;color:var(--sub)}
+
+/* 시작하기 */
+#start{background:var(--brand);color:#fff;text-align:center}
+#start h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px}
+#start p{margin:0 0 30px;opacity:.9}
+#start .btn-primary{background:#fff;color:var(--brand)}
+#start .btn-primary:hover{background:var(--brand-soft)}
+#start .btn-ghost{background:transparent;color:#fff;border-color:#fff}
+#start .btn-ghost:hover{background:rgba(255,255,255,.14)}
+
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+.fbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.fbar a.contact{font-weight:700;color:var(--brand)}
+.top-btn{background:none;border:0;font:inherit;color:var(--sub);cursor:pointer;font-weight:600}
+
+/* 토스트 */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 빈칸 목록 패널(개발용) */
+#devbtn{position:fixed;right:16px;bottom:16px;z-index:90;background:var(--warn);border:1.5px solid var(--warn-line);color:#5c4b00;font:inherit;font-size:13px;font-weight:700;padding:10px 14px;border-radius:999px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#devpanel{position:fixed;right:16px;bottom:64px;z-index:90;width:min(380px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.18);padding:16px;display:none;font-size:13px}
+#devpanel.open{display:block}
+#devpanel h4{margin:0 0 8px;font-size:14px}
+#devpanel li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+#devpanel ul{list-style:none;margin:0;padding:0}
+#devpanel code{background:var(--warn);padding:0 5px;border-radius:4px;flex:none}
+
+/* 반응형 */
+@media (max-width:1024px){
+  nav.gnb a{padding:8px 9px;font-size:14px}
+}
+@media (max-width:900px){
+  .burger{display:block;margin-left:auto}
+  .lang{order:3}
+  nav.gnb{position:absolute;top:var(--header-h);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;padding:10px 16px 16px;display:none;margin:0}
+  nav.gnb.open{display:flex}
+  nav.gnb a{padding:14px 12px;font-size:16px}
+  .cards3,.solve,.steps{grid-template-columns:1fr}
+  .items{grid-template-columns:repeat(2,1fr)}
+  .sec{padding:64px 0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .doors{grid-template-columns:1fr}
+  .items{grid-template-columns:1fr}
+  .btn-lg{width:100%}
+  .cta-row .btn{width:100%}
+  #home{padding:64px 0 56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!--
+  빈칸(null) 안내
+  아래 JavaScript의 CONTENT, LINKS 객체에서 값이 null인 항목이 화면에 {{A}}, {{B}} 처럼 표시됩니다.
+  값을 채우면(문자열 또는 이미지/링크 주소) 자동으로 반영되고, 노란 표시도 사라집니다.
+  화면 오른쪽 아래 "빈칸 목록" 버튼에서 전체 목록을 볼 수 있습니다.
+-->
+
+<!-- 화면 1. 맨 위 고정 -->
+<header>
+  <div class="wrap hbar">
+    <a href="#home" class="logo" data-go="home" aria-label="home">
+      <span class="img-slot"><span class="slot" data-img="B"></span></span>
+      <span class="slot" data-slot="A"></span>
+    </a>
+    <button class="burger" id="burger" aria-label="menu" aria-expanded="false">☰</button>
+    <nav class="gnb" id="gnb" aria-label="main">
+      <a href="#worry" data-go="worry"><span class="ko">이런 고민 있나요?</span><span class="en">Sound familiar?</span></a>
+      <a href="#solution" data-go="solution"><span class="ko">이렇게 해결해요</span><span class="en">How we help</span></a>
+      <a href="#howto" data-go="howto"><span class="ko">이용 방법</span><span class="en">How it works</span></a>
+      <a href="#items" data-go="items"><span class="ko">이런 물건이 올라와요</span><span class="en">What's listed</span></a>
+      <a href="#faq" data-go="faq"><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></a>
+      <a href="#start" data-go="start"><span class="ko">시작하기</span><span class="en">Get started</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="language">
+      <button type="button" data-lang="ko" aria-pressed="true">한국어</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 화면 2. 홈 -->
+<section id="home">
+  <div class="wrap">
+    <h1><span class="slot" data-slot="C"></span></h1>
+    <p class="lead"><span class="slot" data-slot="D"></span></p>
+    <div class="doors">
+      <button type="button" class="door" data-door="in">
+        <span class="em">🛬</span>
+        <strong><span class="ko">입국했어요</span><span class="en">I just arrived</span></strong>
+        <span class="d"><span class="ko">살림을 마련하고 싶어요</span><span class="en">I need to set up my place</span></span>
+      </button>
+      <button type="button" class="door" data-door="out">
+        <span class="em">🧳</span>
+        <strong><span class="ko">귀국해요</span><span class="en">I'm going home</span></strong>
+        <span class="d"><span class="ko">짐을 정리하고 싶어요</span><span class="en">I need to clear out my things</span></span>
+      </button>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="#" data-link="E" target="_blank" rel="noopener"><span class="ko">물건 구하러 가기</span><span class="en">Find items</span></a>
+      <a class="btn btn-ghost btn-lg" href="#" data-link="F" target="_blank" rel="noopener"><span class="ko">물건 팔러 가기</span><span class="en">Sell items</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 3. 이런 고민 있나요? -->
+<section id="worry" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="ko">이런 고민 있나요?</span><span class="en">Sound familiar?</span></h2>
+      <p><span class="ko">잠깐 머무는 유학생이 자주 겪는 3가지</span><span class="en">Three problems short-stay students often face</span></p>
+    </div>
+    <div class="cards3">
+      <article class="card">
+        <div class="ic">💸</div>
+        <h3><span class="ko">비용 부담</span><span class="en">Cost</span></h3>
+        <p><span class="ko">잠깐 쓰는 건데 새 제품은 부담돼요</span><span class="en">Buying new is a lot for something I'll use briefly.</span></p>
+      </article>
+      <article class="card">
+        <div class="ic">🚧</div>
+        <h3><span class="ko">진입 장벽</span><span class="en">Barriers</span></h3>
+        <p><span class="ko">현지 중고거래 서비스는 어렵게 느껴져요</span><span class="en">Local secondhand apps feel hard to use.</span></p>
+      </article>
+      <article class="card">
+        <div class="ic">🚌</div>
+        <h3><span class="ko">이동 부담</span><span class="en">Getting around</span></h3>
+        <p><span class="ko">대중교통으로 큰 물건을 옮기기 힘들어요</span><span class="en">Carrying bulky items by public transit is tough.</span></p>
+      </article>
+    </div>
+    <div class="center-cta">
+      <p class="quote"><span class="ko">지인 말고는 믿고 거래할 곳이 없었어요</span><span class="en">Beyond friends, there was nowhere you could trust.</span></p>
+      <a class="btn btn-primary" href="#solution" data-go="solution"><span class="ko">해결 방법 보기</span><span class="en">See how we help</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 4. 이렇게 해결해요 -->
+<section id="solution" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="ko">이렇게 해결해요</span><span class="en">How we help</span></h2>
+      <p><span class="ko">유학생끼리, 쉽고 믿을 수 있게</span><span class="en">Student to student, simple and trustworthy</span></p>
+    </div>
+    <div class="solve">
+      <article class="card">
+        <div class="ic">🎓</div>
+        <h3><span class="ko">유학생 인증</span><span class="en">Student verification</span></h3>
+        <p><span class="ko">인증된 유학생끼리만 거래해서 안심할 수 있어요</span><span class="en">Only verified students trade, so you can feel safe.</span></p>
+        <span class="badge"><span class="ko">서비스 안에서 제공</span><span class="en">Provided in the service</span></span>
+      </article>
+      <article class="card">
+        <div class="ic">🌐</div>
+        <h3><span class="ko">한국어 · English</span><span class="en">Korean · English</span></h3>
+        <p><span class="ko">두 언어로 보고 거래할 수 있어요</span><span class="en">Browse and trade in two languages.</span></p>
+        <span class="badge"><span class="ko">서비스 안에서 제공</span><span class="en">Provided in the service</span></span>
+      </article>
+      <article class="card">
+        <div class="ic">📍</div>
+        <h3><span class="ko">가까운 거래</span><span class="en">Nearby trading</span></h3>
+        <p><span class="ko">내 동네 가까운 곳의 물건만 모아 볼 수 있어요</span><span class="en">See only the items close to where you live.</span></p>
+        <span class="badge"><span class="ko">서비스 안에서 제공</span><span class="en">Provided in the service</span></span>
+      </article>
+    </div>
+    <div class="center-cta">
+      <a class="btn btn-primary" href="#howto" data-go="howto"><span class="ko">이용 방법 보기</span><span class="en">See how it works</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 5. 이용 방법 -->
+<section id="howto" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="ko">이용 방법</span><span class="en">How it works</span></h2>
+      <p><span class="ko">딱 3단계면 돼요</span><span class="en">Just three steps</span></p>
+    </div>
+    <div class="steps">
+      <article class="step"><div class="no">1</div><h3><span class="slot" data-slot="H"></span></h3><p><span class="slot" data-slot="K"></span></p></article>
+      <article class="step"><div class="no">2</div><h3><span class="slot" data-slot="I"></span></h3><p><span class="slot" data-slot="L"></span></p></article>
+      <article class="step"><div class="no">3</div><h3><span class="slot" data-slot="J"></span></h3><p><span class="slot" data-slot="M"></span></p></article>
+    </div>
+    <div class="center-cta">
+      <a class="btn btn-primary" href="#" data-link="E" target="_blank" rel="noopener"><span class="ko">물건 구하러 가기</span><span class="en">Find items</span></a>
+      <a class="btn btn-ghost" href="#" data-link="F" target="_blank" rel="noopener"><span class="ko">물건 팔러 가기</span><span class="en">Sell items</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 6. 이런 물건이 올라와요 -->
+<section id="items" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="ko">이런 물건이 올라와요</span><span class="en">What's listed</span></h2>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="in" aria-selected="true"><span class="ko">입국했어요</span><span class="en">I just arrived</span></button>
+      <button class="tab" role="tab" data-tab="out" aria-selected="false"><span class="ko">귀국해요</span><span class="en">I'm going home</span></button>
+    </div>
+    <p class="tab-note" id="tabnote"></p>
+    <div class="items">
+      <article class="item"><div class="img-slot"><span class="slot" data-img="T"></span></div><div class="cap"><span class="slot" data-slot="N"></span></div></article>
+      <article class="item"><div class="img-slot"><span class="slot" data-img="U"></span></div><div class="cap"><span class="slot" data-slot="O"></span></div></article>
+      <article class="item"><div class="img-slot"><span class="slot" data-img="V"></span></div><div class="cap"><span class="slot" data-slot="P"></span></div></article>
+      <article class="item"><div class="img-slot"><span class="slot" data-img="W"></span></div><div class="cap"><span class="slot" data-slot="Q"></span></div></article>
+      <article class="item"><div class="img-slot"><span class="slot" data-img="X"></span></div><div class="cap"><span class="slot" data-slot="R"></span></div></article>
+      <article class="item"><div class="img-slot"><span class="slot" data-img="Y"></span></div><div class="cap"><span class="slot" data-slot="S"></span></div></article>
+    </div>
+    <div class="center-cta">
+      <a class="btn btn-primary" href="#" data-link="E" target="_blank" rel="noopener"><span class="ko">물건 구하러 가기</span><span class="en">Find items</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 7. 자주 묻는 질문 -->
+<section id="faq" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></h2>
+    </div>
+    <div class="faq">
+      <details><summary><span><span class="ko">누가 이용할 수 있나요?</span><span class="en">Who can use this?</span></span></summary><div class="ans"><span class="slot" data-slot="Z"></span></div></details>
+      <details><summary><span><span class="ko">유학생 인증은 어떻게 하나요?</span><span class="en">How does student verification work?</span></span></summary><div class="ans"><span class="slot" data-slot="AA"></span></div></details>
+      <details><summary><span><span class="ko">이용 요금이 있나요?</span><span class="en">Does it cost anything?</span></span></summary><div class="ans"><span class="slot" data-slot="AB"></span></div></details>
+      <details><summary><span><span class="ko">거래는 어디서 하나요?</span><span class="en">Where do trades happen?</span></span></summary><div class="ans"><span class="slot" data-slot="AC"></span></div></details>
+      <details><summary><span><span class="ko">큰 물건은 어떻게 옮기나요?</span><span class="en">How do I move big items?</span></span></summary><div class="ans"><span class="slot" data-slot="AD"></span></div></details>
+      <details><summary><span><span class="ko">귀국 날짜가 얼마 안 남았어도 팔 수 있나요?</span><span class="en">Can I sell if I'm leaving soon?</span></span></summary><div class="ans"><span class="slot" data-slot="AE"></span></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 화면 8. 시작하기 -->
+<section id="start" class="sec">
+  <div class="wrap">
+    <h2><span class="ko">지금 바로 시작해 보세요</span><span class="en">Get started now</span></h2>
+    <p><span class="ko">필요한 물건을 찾거나, 정리할 물건을 올려 보세요</span><span class="en">Find what you need, or list what you're leaving behind.</span></p>
+    <div class="cta-row" style="margin-top:0">
+      <a class="btn btn-primary btn-lg" href="#" data-link="E" target="_blank" rel="noopener"><span class="ko">물건 구하러 가기</span><span class="en">Find items</span></a>
+      <a class="btn btn-ghost btn-lg" href="#" data-link="F" target="_blank" rel="noopener"><span class="ko">물건 팔러 가기</span><span class="en">Sell items</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 맨 아래 -->
+<footer>
+  <div class="wrap fbar">
+    <div><strong><span class="slot" data-slot="A"></span></strong> · <span class="slot" data-slot="AF"></span></div>
+    <div>
+      <a class="contact" href="#" data-link="G" target="_blank" rel="noopener"><span class="ko">문의하기</span><span class="en">Contact us</span></a>
+      &nbsp;·&nbsp;
+      <button class="top-btn" type="button" data-go="home"><span class="ko">맨 위로 ↑</span><span class="en">Back to top ↑</span></button>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<button id="devbtn" type="button" aria-expanded="false"></button>
+<div id="devpanel" aria-label="빈칸 목록"></div>
+
+<script>
+(function(){
+  /* ===== 채워야 할 콘텐츠: null → 값을 넣으면 자동 반영 =====
+     텍스트는 문자열, 이미지는 이미지 주소(또는 data: URI)를 넣으세요. */
+  var CONTENT = {
+    A:null,  /* 서비스 이름 */
+    B:null,  /* 로고 이미지 */
+    C:null,  /* 홈 큰 제목 */
+    D:null,  /* 홈 한 줄 설명 */
+    H:null,  /* 이용 방법 1단계 제목 */
+    I:null,  /* 이용 방법 2단계 제목 */
+    J:null,  /* 이용 방법 3단계 제목 */
+    K:null,  /* 이용 방법 1단계 설명 */
+    L:null,  /* 이용 방법 2단계 설명 */
+    M:null,  /* 이용 방법 3단계 설명 */
+    N:null, O:null, P:null, Q:null, R:null, S:null,  /* 물건 예시 1~6 이름 */
+    T:null, U:null, V:null, W:null, X:null, Y:null,  /* 물건 예시 1~6 이미지 */
+    Z:null,  /* FAQ 1 답변 */
+    AA:null, /* FAQ 2 답변 */
+    AB:null, /* FAQ 3 답변 */
+    AC:null, /* FAQ 4 답변 */
+    AD:null, /* FAQ 5 답변 */
+    AE:null, /* FAQ 6 답변 */
+    AF:null  /* 맨 아래 문구(저작권 등) */
+  };
+  var LINKS = {
+    E:null,  /* 서비스 이용 채널 주소: 물건 구하러 가기 */
+    F:null,  /* 서비스 이용 채널 주소: 물건 팔러 가기 */
+    G:null   /* 문의 채널 주소 */
+  };
+  var LABELS = {
+    A:"서비스 이름",B:"로고 이미지",C:"홈 큰 제목",D:"홈 한 줄 설명",
+    H:"이용 방법 1단계 제목",I:"이용 방법 2단계 제목",J:"이용 방법 3단계 제목",
+    K:"이용 방법 1단계 설명",L:"이용 방법 2단계 설명",M:"이용 방법 3단계 설명",
+    N:"물건 예시 1 이름",O:"물건 예시 2 이름",P:"물건 예시 3 이름",Q:"물건 예시 4 이름",R:"물건 예시 5 이름",S:"물건 예시 6 이름",
+    T:"물건 예시 1 이미지",U:"물건 예시 2 이미지",V:"물건 예시 3 이미지",W:"물건 예시 4 이미지",X:"물건 예시 5 이미지",Y:"물건 예시 6 이미지",
+    Z:"FAQ 1 답변(누가 이용?)",AA:"FAQ 2 답변(인증 방법)",AB:"FAQ 3 답변(요금)",AC:"FAQ 4 답변(거래 장소)",AD:"FAQ 5 답변(큰 물건)",AE:"FAQ 6 답변(귀국 임박)",AF:"맨 아래 문구",
+    E:"서비스 이용 채널 주소(구하기)",F:"서비스 이용 채널 주소(팔기)",G:"문의 채널 주소"
+  };
+  var TAB_NOTE = {
+    in:{ko:"입국 직후 필요한 살림을 구해요",en:"Get the basics you need right after arriving"},
+    out:{ko:"귀국 전에 짐을 정리해요",en:"Clear out your things before heading home"}
+  };
+
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var toastEl = $("#toast"), toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){toastEl.classList.remove("show")},2600);
+  }
+  function isNull(v){return v===null||v===undefined||v===""}
+
+  /* 텍스트 빈칸 채우기 */
+  $$("[data-slot]").forEach(function(el){
+    var k = el.getAttribute("data-slot"), v = CONTENT[k];
+    if(isNull(v)){ el.textContent = "{{"+k+"}}"; el.classList.add("is-null"); }
+    else { el.textContent = v; el.classList.remove("is-null"); }
+  });
+  /* 이미지 빈칸 채우기 */
+  $$("[data-img]").forEach(function(el){
+    var k = el.getAttribute("data-img"), v = CONTENT[k];
+    if(isNull(v)){ el.textContent = "{{"+k+"}}"; el.classList.add("is-null"); }
+    else { el.classList.remove("is-null"); el.textContent=""; var im=new Image(); im.alt=LABELS[k]||""; im.src=v; el.appendChild(im); }
+  });
+  /* 링크 */
+  $$("[data-link]").forEach(function(a){
+    var k = a.getAttribute("data-link"), v = LINKS[k];
+    if(!isNull(v)){ a.href = v; }
+    a.addEventListener("click",function(e){
+      if(isNull(LINKS[k])){ e.preventDefault(); toast("{{"+k+"}} 주소가 아직 비어 있어요 (null)"); }
+    });
+  });
+
+  /* 부드러운 이동 */
+  var gnb = $("#gnb"), burger = $("#burger");
+  function closeMenu(){gnb.classList.remove("open");burger.setAttribute("aria-expanded","false")}
+  $$("[data-go]").forEach(function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      var t = document.getElementById(a.getAttribute("data-go"));
+      if(t){ t.scrollIntoView({behavior:"smooth",block:"start"}); }
+      closeMenu();
+    });
+  });
+  burger.addEventListener("click",function(){
+    var o = gnb.classList.toggle("open"); burger.setAttribute("aria-expanded",String(o));
+  });
+
+  /* 현재 위치 표시 */
+  var links = $$("nav.gnb a");
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(l){l.classList.toggle("active",l.getAttribute("data-go")===en.target.id)});
+        }
+      });
+    },{rootMargin:"-45% 0px -50% 0px"});
+    $$("main section").forEach(function(s){io.observe(s)});
+  }
+
+  /* 언어 전환 */
+  var root = document.documentElement;
+  function setLang(l){
+    root.classList.toggle("lang-ko",l==="ko"); root.classList.toggle("lang-en",l==="en");
+    root.lang = l;
+    $$(".lang button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lang")===l))});
+    try{localStorage.setItem("lang",l)}catch(e){}
+    renderTabNote(); renderDev();
+  }
+  $$(".lang button").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"))})});
+
+  /* 입국 / 귀국 */
+  var curTab = "in";
+  function renderTabNote(){
+    var l = root.classList.contains("lang-en")?"en":"ko";
+    $("#tabnote").textContent = TAB_NOTE[curTab][l];
+  }
+  function setTab(t){
+    curTab = t;
+    $$(".tab").forEach(function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-tab")===t))});
+    renderTabNote();
+  }
+  $$(".tab").forEach(function(b){b.addEventListener("click",function(){setTab(b.getAttribute("data-tab"))})});
+  $$(".door").forEach(function(d){
+    d.addEventListener("click",function(){
+      setTab(d.getAttribute("data-door"));
+      $("#items").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+
+  /* 빈칸 목록 패널 */
+  var devbtn = $("#devbtn"), devpanel = $("#devpanel");
+  function renderDev(){
+    var en = root.classList.contains("lang-en");
+    var keys = Object.keys(CONTENT).concat(Object.keys(LINKS));
+    var empty = keys.filter(function(k){return isNull(CONTENT[k]) && isNull(LINKS[k])});
+    devbtn.textContent = (en?"Blanks: ":"빈칸 ")+empty.length+(en?"":"개");
+    devpanel.innerHTML = "<h4>"+(en?"Content still null":"아직 비어 있는 콘텐츠")+"</h4><ul>"+
+      empty.map(function(k){return "<li><code>{{"+k+"}}</code><span>"+(LABELS[k]||"")+"</span></li>"}).join("")+"</ul>";
+  }
+  devbtn.addEventListener("click",function(){
+    var o = devpanel.classList.toggle("open"); devbtn.setAttribute("aria-expanded",String(o));
+  });
+
+  var saved = "ko"; try{saved = localStorage.getItem("lang")||"ko"}catch(e){}
+  setLang(saved==="en"?"en":"ko"); setTab("in");
+})();
+</script>
+</body>
+</html>
